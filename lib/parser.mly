@@ -64,8 +64,9 @@ expr:
 | e=expr PIPEGT b=expr  { loce $startpos $endpos @@ Ast.EApp (b, [e]) }
 | e=expr LPAR pl=separated_list(COMMA, expr) RPAR		
 						{ loce $startpos $endpos @@ Ast.EApp (e, match pl with [] -> [Ast.EUnit] | _ -> pl) }
-| LPAR xs=separated_nonempty_list(COMMA, expr) RPAR	
-						{ loce $startpos $endpos @@ Ast.ETuple (xs) }
+| LPAR f=expr COMMA xs=separated_nonempty_list(COMMA, expr) RPAR	
+						{ loce $startpos $endpos @@ Ast.ETuple (f::xs) }
+| LPAR f=expr RPAR 		{ loce $startpos $endpos @@ f }
 | e=expr LSPAR i=expr RSPAR
 						{ loce $startpos $endpos @@ Ast.EAccess (e, i) }
 
