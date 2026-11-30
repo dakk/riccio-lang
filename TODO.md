@@ -10,8 +10,6 @@
 
 ## Correctness bugs (parse but wrong AST)
 
-- [ ] `(e)` grouping parses as a 1-tuple `ETuple [e]` - no single-element paren case
-
 
 ## Backend
 

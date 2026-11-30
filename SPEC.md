@@ -266,6 +266,59 @@ print()
 
 ## Future features
 
+
+## Type recursion
+
+```ml
+type tree['a] = Branch (tree * tree) | Leaf ('a)
+```
+
+
+## Typeclasses
+
+We can override base function of define new function for a type using the dot syntax:
+
+```py
+type Fix = { time: option(str), lat: option(float), sats: int }
+
+def Fix.eq(a: Fix, b: Fix) -> bool:
+    (a.lat == b.lat) and (a.lon == b.lon)
+
+# overrides == if there are two Fix objects
+
+def Fix.show(f: Fix) -> str:
+    f"Fix({f.sats} sats)"
+
+def test(a: Fix, b.Fix) -> str
+    if a == b:
+        Fix.show(a)
+    else:
+        "diff"
+```
+
+Overridables operators are: eq, gt, plus, minus, mul, div
+
+Still working on this, they're arent typeclasses for now 
+
+
+### Destructors
+
+```py
+def fst((a, b)): a
+def area({ w, h }): w * h
+def handle(Ok(v)): v
+```
+
+
+### |> on partial
+
+```py
+xs |> map(f, _)
+```
+
+### Multi line string literals
+
+
 ### Against function testing
 
 ```py
