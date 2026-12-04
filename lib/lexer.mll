@@ -94,7 +94,6 @@ rule token = parse
 
   | "_"   { UNDERSCORE }
   | "::"  { CONS }
-  | "++"  { PLUSPLUS }
   | "|>"  { PIPEGT }
   | "->"  { APP }
   | "|"   { PIPE }
@@ -107,7 +106,6 @@ rule token = parse
   | ")"   { if !paren_depth > 0 then decr paren_depth; RPAR }
   | ","   { COMMA }
   | ":"   { COLON }
-  | ";"   { SEMICOLON }
   | "+"   { PLUS }
   | "-"   { MINUS }
   | "/"   { DIV }

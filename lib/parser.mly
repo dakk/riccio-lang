@@ -21,21 +21,20 @@
 
 %token EOF, NEWLINE, INDENT, DEDENT
 
-%token LBRACE, RBRACE, LPAR, RPAR, COMMA, COLON, SEMICOLON, PIPE, EQ, DOT, LSPAR, RSPAR, EOL
-%token IF, ELSE, MATCH, CASE, CONS, PLUSPLUS
+%token LBRACE, RBRACE, LPAR, RPAR, COMMA, COLON, PIPE, EQ, DOT, LSPAR, RSPAR
+%token IF, ELSE, MATCH, CASE, CONS
 %token <string> IDEN
 %token <string> CAPID
 %token <string> TVAR
 
-%token PIPEGT, IO, LAMBDA, APP, TYPE, EFFECT
-%token COMMENT
+%token PIPEGT, LAMBDA, APP, TYPE, EFFECT
 %token <int> INT
 %token <float> FLOAT
 %token <string> STRING
 %token <bytes> BYTES
 %token TRUE, FALSE
 
-%token PLUS, MINUS, MUL, DIV, MOD, APPEND, MERGE
+%token PLUS, MINUS, MUL, DIV, MOD
 %token OR, AND, NOT
 %token LTE, LT, GT, GTE, EQEQ, NEQ
 %token UNDERSCORE, FROM, IMPORT, DEF, REC
@@ -45,8 +44,13 @@
 %left AND
 %nonassoc NOT
 %nonassoc EQEQ NEQ LT LTE GT GTE
+%left PIPEGT
+%left PIPE
 %left PLUS MINUS
 %left MUL DIV MOD
+%right CONS
+%nonassoc DOT LSPAR
+%right APP
 
 %start <Ast.t> program
 %%

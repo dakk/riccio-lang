@@ -22,8 +22,8 @@ vscode-install:
 # list-errors:
 #  menhir --list-errors lib/parser.mly > lib/parser.messages
 
-# update-errors:
-# 	menhir --update-errors lib/parser.messages lib/parser.mly > lib/parser.messages
+update-errors:
+	menhir --update-errors lib/parser.messages lib/parser.mly > /tmp/pm.new && mv /tmp/pm.new lib/parser.messages 
 
 #pin: 
 #	opam pin add riccio . -n --working-dir && opam remove riccio && opam install riccio --working-dir
