@@ -39,6 +39,7 @@ let rec pp_type fmt t =
       | Some(t) -> fprintf fmt "%s of %a" i pp_type t)) ctors
   | TGeneric(i, [t]) -> fprintf fmt "%a %s" pp_type t i
   | TGeneric(i, ts) -> fprintf fmt "(%a) %s" (pp_list ", " pp_type) ts i
+  | TEffect(el, t) -> pp_type fmt t
 
 let is_atomic = function
   | EVal(_) | EInt(_) | EFloat(_) | EBool(_) | EStr(_) | EBytes(_) | EUnit | EList(_) -> true
@@ -73,6 +74,8 @@ let rec pp_pattern fmt p =
 let pp_arg fmt e =
   if is_atomic e then pp_expr fmt e else fprintf fmt "(%a)" pp_expr e
 
+let imported = ref []
+
 let rec pp_expr fmt e =
   match e with
   | EUnit -> fprintf fmt "()"
@@ -94,7 +97,10 @@ let rec pp_expr fmt e =
        fprintf fmt "{ %a with %a }" pp_arg e
          (pp_list "; " (fun fmt (i, x) -> fprintf fmt "%s = %a" i pp_arg x)) xs
      | _ -> raise (CompilerError "gen_ml: ERecordUpdate expects a record literal on the right"))
-  | EDot(e, f) -> fprintf fmt "%a.%s" pp_arg e f
+  | EDot(e, f) ->
+    (match e with
+     | EVal(m) when List.mem m !imported -> fprintf fmt "%a.%s" pp_capit m f
+     | _ -> fprintf fmt "%a.%s" pp_arg e f)
   | ERecord(xs) ->
     fprintf fmt "{ %a }" (pp_list "; " (fun fmt (i, x) -> fprintf fmt "%s = %a" i pp_arg x)) xs
 
@@ -144,8 +150,11 @@ let pp_ast fmt ast =
         | vs -> "(" ^ String.concat ", " (List.map (fun v -> "'" ^ v) vs) ^ ") "
       in
       fprintf fmt "type %s%s = %a\n" params i pp_type t
-    | DImport(_) -> raise (CompilerError "gen_ml: not implemented: DImport")
-    | DImportFrom(_) -> raise (CompilerError "gen_ml: not implemented: DImportFrom")
+    | DImport(m) ->
+      imported := m :: !imported;
+      fprintf fmt "(* import %s *)\n" m
+    | DImportFrom(xs, m) ->
+      List.iter (fun x -> fprintf fmt "let %s = %a.%s\n" x pp_capit m x) xs
     | DDef(i, r, None, e) -> fprintf fmt "let %s = %a\n" i pp_expr e
     | DDef(i, r, Some(t), e) -> fprintf fmt "let %s: %a = %a\n" i pp_type t pp_expr e
     | DExpr(e) -> fprintf fmt "let _ = %a\n" pp_expr e
