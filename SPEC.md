@@ -133,6 +133,23 @@ def v (c: int) -> int * int:
 # v: int -> int
 ```
 
+### Hidden let
+
+When using functions returning unit, you can omit the let assignemnt:
+
+```py
+print(x)
+```
+
+is equivalent to:
+
+```py
+_ = print(x)
+```
+
+This can be done both in toplevel and in function body.
+
+
 ### Data constructors, generic types and unions
 
 Data constructors are supported, as long with generic types (prefixed by ')
@@ -266,15 +283,19 @@ print()
 
 ## Future features
 
+### Memory handling
 
-## Type recursion
+Riccio uses a scoped memory allocator at compile time, so no manual memory handling nor garbage collection is needed.
+
+
+### Type recursion
 
 ```ml
 type tree['a] = Branch (tree * tree) | Leaf ('a)
 ```
 
 
-## Typeclasses
+### Typeclasses
 
 We can override base function of define new function for a type using the dot syntax:
 

@@ -89,6 +89,7 @@ type def =
 | DImport of string 
 | DImportFrom of string list * string
 | DDef of string * bool * texpr option * expr
+| DExpr of expr
 [@@deriving show {with_path = false}]
 
 

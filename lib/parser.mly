@@ -92,7 +92,7 @@ expr:
 
 | e1=expr IF c=expr ELSE e2=expr
 						{ loce $startpos $endpos @@ Ast.EIf (c, e1, e2) }
-| IF c=expr COLON NEWLINE e1=expr NEWLINE ELSE COLON NEWLINE e2=expr
+| IF c=expr COLON NEWLINE INDENT e1=expr DEDENT NEWLINE ELSE COLON NEWLINE INDENT e2=expr DEDENT
 						{ loce $startpos $endpos @@ Ast.EIf (c, e1, e2) }
 
 
@@ -101,9 +101,9 @@ expr:
 | i=IDEN COLON t=typeexpr EQ e=expr NEWLINE e2=expr	
 						{ loce $startpos $endpos @@ Ast.ELet (i, false, Some(t), e, e2) }
 
-| DEF i=IDEN LPAR p=params RPAR r=option(APP t=typeexpr { t }) COLON e=block NEWLINE e2=expr
+| DEF i=IDEN LPAR p=params RPAR r=ret_ann COLON e=block NEWLINE e2=expr
 						{ loce $startpos $endpos @@ Ast.ELet (i, false, None, Ast.EFun(p, r, e), e2)}
-| DEF REC i=IDEN LPAR p=params RPAR r=option(APP t=typeexpr { t }) COLON e=block NEWLINE e2=expr
+| DEF REC i=IDEN LPAR p=params RPAR r=ret_ann COLON e=block NEWLINE e2=expr
 						{ loce $startpos $endpos @@ Ast.ELet (i, true, None, Ast.EFun(p, r, e), e2)}
 | a=expr PIPE b=expr    { loce $startpos $endpos @@ Ast.ERecordUpdate (a, b) }
 | LBRACE xs=separated_nonempty_list(COMMA, i=IDEN COLON e=expr {i, e}) RBRACE 
@@ -150,6 +150,10 @@ pattern_atom:
 | LBRACE cs=separated_nonempty_list(COMMA, x=IDEN COLON p=pattern {(x, p)}) RBRACE
 						{ Ast.PRecord cs }
 
+ret_ann:
+|                { None }
+| APP t=typeexpr { Some t }
+
 param:
 | i=IDEN                    { (i, None) }
 | i=IDEN COLON t=typeexpr   { (i, Some(t)) }
@@ -159,8 +163,14 @@ params:
 | p=separated_nonempty_list(COMMA, param)   { p }
 
 block:
-| NEWLINE INDENT e=expr DEDENT  { e }
-| e=expr                        { e }
+| NEWLINE INDENT es=separated_nonempty_list(NEWLINE, expr) option(NEWLINE) DEDENT
+  { let rec fold = function                                                                                                                       
+   	| [e] -> e                                                                                                                                  
+    | e :: rest -> loce $startpos $endpos @@ Ast.ELet("_", false, None, e, fold rest)                                                            
+    | [] -> assert false                                                                                                                         
+    in fold es }                                                                                                                                   
+| e=expr                        { e }    
+
 
 
 typedef_rhs:
@@ -200,11 +210,12 @@ defs:
 | i=IDEN EQ e=expr	 		     { locd $startpos $endpos @@ Ast.DDef(i, false, None, e) }
 | i=IDEN COLON t=typeexpr  EQ e=expr	 		     
 								 { locd $startpos $endpos @@ Ast.DDef(i, false, Some (t), e) }
-| DEF i=IDEN LPAR p=params RPAR r=option(APP t=typeexpr { t }) COLON body=block
+| DEF i=IDEN LPAR p=params RPAR r=ret_ann COLON body=block
                                  { locd $startpos $endpos @@ Ast.DDef(i, false, None, Ast.EFun(p, r, body)) }
-| DEF REC i=IDEN LPAR p=params RPAR r=option(APP t=typeexpr { t }) COLON body=block
+| DEF REC i=IDEN LPAR p=params RPAR r=ret_ann COLON body=block
                                  { locd $startpos $endpos @@ Ast.DDef(i, true, None, Ast.EFun(p, r, body)) }
 | IMPORT i=IDEN                  { locd $startpos $endpos @@ Ast.DImport(i) }
 | FROM m=IDEN IMPORT xs=separated_nonempty_list(COMMA, IDEN)
                                  { locd $startpos $endpos @@ Ast.DImportFrom(xs, m) }
+| e=expr						 { locd $startpos $endpos @@ Ast.DExpr(e) }
 

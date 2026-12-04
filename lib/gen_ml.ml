@@ -148,6 +148,7 @@ let pp_ast fmt ast =
     | DImportFrom(_) -> raise (CompilerError "gen_ml: not implemented: DImportFrom")
     | DDef(i, r, None, e) -> fprintf fmt "let %s = %a\n" i pp_expr e
     | DDef(i, r, Some(t), e) -> fprintf fmt "let %s: %a = %a\n" i pp_type t pp_expr e
+    | DExpr(e) -> fprintf fmt "let _ = %a\n" pp_expr e
   in
   (pp_list "" pp_s) fmt ast
 
