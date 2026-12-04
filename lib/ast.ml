@@ -23,6 +23,7 @@ type texpr =
 | TLambda of texpr * texpr
 | TUnion of (string * texpr option) list
 | TGeneric of string * texpr list
+| TEffect of string list * texpr
 [@@deriving show {with_path = false}]
 
 type pattern =

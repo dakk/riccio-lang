@@ -1,4 +1,2 @@
-# TODO: not implemented (IO token unused)
-
-def ask(x) -> IO str:
+def ask(x) -> effect[io] str:
     read_line()

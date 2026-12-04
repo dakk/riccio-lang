@@ -90,6 +90,7 @@ rule token = parse
   | "rec"    { REC }
   | "True"   { TRUE }
   | "type"   { TYPE }
+  | "effect" { EFFECT }
 
   | "_"   { UNDERSCORE }
   | "::"  { CONS }

@@ -1,0 +1,4 @@
+# rule: def return annotation with effect: def ask(x) -> effect[IO] str
+
+def ask(x) -> effect[io] str:
+    read_line()

@@ -244,16 +244,16 @@ type result['a, 'e] = Ok('a) | Error('e)
 
 ## Impure functions
 
-Types are represented internally with (value_type, effects); we can define IO
+Types are represented internally with (value_type, effects); we can define io
 function with side effects.
 
 ```py
-def print(s: str): IO unit
+def print(s: str): effect[io] unit
 
 def greet(name):      # name is pure
     "hello " + name
 
-def ask(): IO str  # inferred automatically
+def ask(): effect[io] str  # inferred automatically
     print("name?")
     read_line()
 ```

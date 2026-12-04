@@ -27,7 +27,7 @@
 %token <string> CAPID
 %token <string> TVAR
 
-%token PIPEGT, IO, LAMBDA, APP, TYPE
+%token PIPEGT, IO, LAMBDA, APP, TYPE, EFFECT
 %token COMMENT
 %token <int> INT
 %token <float> FLOAT
@@ -194,6 +194,8 @@ typexpr_atom:
     						{ Ast.TRecord xs }
 | i=IDEN LSPAR xs=separated_nonempty_list(COMMA, typeexpr) RSPAR
 							{ Ast.TGeneric (i, xs)}
+| EFFECT LSPAR xs=separated_nonempty_list(COMMA, IDEN) RSPAR t=typexpr_atom
+    { Ast.TEffect (xs, t) }
 
 typeexpr_unionelement:
 | i=CAPID					{ (i, None) }

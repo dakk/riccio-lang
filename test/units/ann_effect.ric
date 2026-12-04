@@ -1,0 +1,3 @@
+# rule: effect type in a binding annotation
+
+x: effect[io] int = f()
